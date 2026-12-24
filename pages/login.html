@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <title>登录 · Leetsinua 一对一辅导</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script src="/static/js/common.js" defer></script>
+  <script src="/static/js/login.js" defer></script>
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <a class="brand" href="/login" aria-label="Leetsinua 一对一辅导">
+        <span class="logo-mark">L</span>
+        <span>
+          <span class="brand-name">Leetsinua</span>
+          <span class="brand-sub">一对一辅导</span>
+        </span>
+      </a>
+      <h1>把每一道题，讲透。</h1>
+      <p>学生拍照上传题目，AI 先整理答案与知识点，老师审核后再发布，并配上举一反三练习。</p>
+      <ul class="auth-points">
+        <li>拍照上传，自动识别题目</li>
+        <li>AI 分步解答、分类与出变式题</li>
+        <li>老师逐题审核，答案更可靠</li>
+      </ul>
+    </section>
+    <section class="auth-card">
+      <h2>登录</h2>
+      <p class="sub">使用你的用户名和密码登录；新注册账号需要老师审核。</p>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-username">用户名</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="请输入用户名" autofocus>
+        </div>
+        <div class="field">
+          <label for="login-password">密码</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码">
+        </div>
+        <div id="login-error" class="form-error" role="alert" hidden></div>
+        <button id="login-submit" class="btn btn-primary btn-block" type="submit">登录</button>
+      </form>
+      <div class="auth-foot">
+        还没有账号？<a href="/register">申请注册</a>，老师审核后即可登录。<br>
+        <a href="/privacy">隐私说明</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

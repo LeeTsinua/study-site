@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <title>老师工作台 · Leetsinua 一对一辅导</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script src="/static/vendor/katex/katex.min.js" defer></script>
+  <script src="/static/vendor/katex/contrib/auto-render.min.js" defer></script>
+  <script src="/static/js/common.js" defer></script>
+  <script src="/static/js/teacher.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/teacher" aria-label="Leetsinua 一对一辅导">
+        <span class="logo-mark">L</span>
+        <span>
+          <span class="brand-name">Leetsinua</span>
+          <span class="brand-sub">一对一辅导</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <span class="user-chip">
+          <span class="user-avatar" id="header-user-avatar">师</span>
+          <span id="header-user-name">…</span>
+        </span>
+        <button class="btn btn-sm btn-ghost" id="account-btn" type="button">修改密码</button>
+        <button class="btn btn-sm" id="logout-btn" type="button">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Tutor Desk</div>
+        <h1>老师工作台</h1>
+        <p>检查 AI 初稿，修正后发布给学生；审核注册申请，上传讲解视频。</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">待审核</div>
+        <div class="stat-value accent" id="stat-pending">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">已发布</div>
+        <div class="stat-value teal" id="stat-approved">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">学生</div>
+        <div class="stat-value" id="stat-students">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">注册待审核</div>
+        <div class="stat-value" id="stat-registrations">0</div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="题目筛选">
+      <button class="tab" type="button" role="tab" data-tab="pending" aria-selected="true">待审核<span class="tab-count" id="tab-pending-count">0</span></button>
+      <button class="tab" type="button" role="tab" data-tab="approved" aria-selected="false">已发布<span class="tab-count" id="tab-approved-count">0</span></button>
+      <button class="tab" type="button" role="tab" data-tab="all" aria-selected="false">全部题目<span class="tab-count" id="tab-all-count">0</span></button>
+      <button class="tab" type="button" role="tab" data-tab="videos" aria-selected="false">讲解视频<span class="tab-count" id="tab-videos-count">0</span></button>
+      <button class="tab" type="button" role="tab" data-tab="students" aria-selected="false">学生管理<span class="tab-count" id="tab-students-count">0</span></button>
+    </div>
+
+    <section id="teacher-list-section">
+      <div class="card card-pad">
+        <div class="card-head">
+          <div>
+            <h2>题目列表</h2>
+            <p class="small muted">点击题目进入审核或编辑。</p>
+          </div>
+          <button class="btn btn-sm btn-ghost" id="teacher-refresh" type="button">刷新</button>
+        </div>
+        <div id="teacher-empty" class="empty-state" hidden></div>
+        <div id="teacher-list" class="section-list"></div>
+      </div>
+    </section>
+
+    <section id="videos-panel" hidden>
+      <div class="video-grid">
+        <div class="card card-pad">
+          <h2>上传讲解视频</h2>
+          <p class="small muted">可以上传给所有学生看的通用讲解，也可以关联到某一道题。</p>
+          <form id="video-upload-form" novalidate>
+            <div class="field">
+              <label for="video-file">视频文件</label>
+              <input id="video-file" name="video" type="file" accept="video/mp4,video/webm,video/quicktime,video/x-m4v">
+              <span class="hint">建议 MP4（H.264）或 WebM，单个视频不超过 300MB。</span>
+            </div>
+            <div class="field">
+              <label for="video-title">视频标题</label>
+              <input id="video-title" name="title" type="text" maxlength="120" placeholder="例如：一元一次方程移项讲解">
+            </div>
+            <div class="field">
+              <label for="video-description">视频说明（可选）</label>
+              <textarea id="video-description" name="description" maxlength="2000" placeholder="这个视频讲解什么，学生看之前需要准备什么"></textarea>
+            </div>
+            <div class="field">
+              <label for="video-submission">关联题目（可选）</label>
+              <select id="video-submission" name="submission_id">
+                <option value="">不关联（所有学生可见）</option>
+              </select>
+              <span class="hint">关联后只对该题目的学生可见，并会出现在题目详情里。</span>
+            </div>
+            <div id="video-upload-error" class="form-error" role="alert" hidden></div>
+            <progress class="upload-progress" id="video-progress" max="100" value="0" hidden></progress>
+            <div id="video-progress-text" class="small muted upload-progress-text" hidden></div>
+            <button class="btn btn-primary btn-block" id="video-upload-submit" type="submit">上传视频</button>
+          </form>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head">
+            <div>
+              <h2>我的视频</h2>
+              <p class="small muted">可以播放检查，也可以删除。</p>
+            </div>
+            <button class="btn btn-sm btn-ghost" id="video-refresh" type="button">刷新</button>
+          </div>
+          <div id="video-empty" class="empty-state" hidden>
+            <strong>还没有讲解视频</strong>
+            从左侧上传第一个讲解视频。
+          </div>
+          <div id="video-list" class="video-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="students-panel" hidden>
+      <div class="card card-pad registration-card">
+        <div class="card-head">
+          <div>
+            <h2>注册申请</h2>
+            <p class="small muted">学生自己注册后需要你审核通过，才能登录。</p>
+          </div>
+        </div>
+        <div id="registration-empty" class="empty-state" hidden>
+          暂无待审核的注册申请
+        </div>
+        <div id="registration-list"></div>
+      </div>
+      <div class="student-grid">
+        <div class="card card-pad">
+          <h2>创建学生账号</h2>
+          <p class="small muted">学生用用户名和密码登录。密码留空会自动生成。</p>
+          <form id="student-create-form" novalidate>
+            <div class="field">
+              <label for="student-username">用户名</label>
+              <input id="student-username" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例如 xiaoming">
+              <span class="hint">3-32 位字母、数字、点、下划线或短横线</span>
+            </div>
+            <div class="field">
+              <label for="student-display-name">显示名称</label>
+              <input id="student-display-name" name="display_name" type="text" placeholder="例如 小明">
+            </div>
+            <div class="field">
+              <label for="student-password">初始密码（可选）</label>
+              <input id="student-password" name="password" type="password" autocomplete="new-password" placeholder="留空自动生成">
+              <span class="hint">如果填写，至少 8 位。</span>
+            </div>
+            <div id="student-create-error" class="form-error" role="alert" hidden></div>
+            <button class="btn btn-primary btn-block" id="student-create-submit" type="submit">创建学生账号</button>
+          </form>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head">
+            <div>
+              <h2>我的学生</h2>
+              <p class="small muted">重置密码后，学生需要重新登录。</p>
+            </div>
+          </div>
+          <div id="student-empty" class="empty-state" hidden>
+            <strong>还没有学生</strong>
+            先在左侧创建第一个学生账号。
+          </div>
+          <div id="student-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="review-dialog" class="dialog-large" aria-labelledby="review-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="review-title">审核题目</h2>
+        <div class="submission-meta">
+          <span id="review-status"></span>
+          <span>学生：<span id="review-student"></span></span>
+          <span>提交于 <span id="review-created"></span></span>
+        </div>
+      </div>
+      <button class="dialog-close" type="button" data-close-dialog aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <form id="review-form" novalidate>
+        <div class="review-header">
+          <a id="review-image-link" class="review-thumb" target="_blank" rel="noopener" aria-label="查看学生上传的原图">
+            <img id="review-image" alt="学生上传的题目图片">
+          </a>
+          <div class="review-meta">
+            <div id="review-student-note-wrap" class="note-box" hidden>
+              <strong>学生补充说明</strong>
+              <span id="review-student-note"></span>
+            </div>
+            <div id="review-processing" class="alert" hidden>
+              <strong>AI 识别中</strong>
+              <span><span class="spinner" aria-hidden="true"></span> 正在识别题目、解答并生成变式题，请稍候。</span>
+            </div>
+            <div id="review-ai-error" class="alert error" hidden></div>
+          </div>
+        </div>
+
+        <section class="review-section">
+          <h3>识别与分类</h3>
+          <div class="field">
+            <label for="review-recognized">题目识别文本</label>
+            <textarea id="review-recognized" class="tall" placeholder="AI 识别后的题目；你可以修正错误"></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="review-subject">学科</label>
+              <input id="review-subject" type="text" placeholder="例如 数学">
+            </div>
+            <div class="field">
+              <label for="review-grade">年级</label>
+              <input id="review-grade" type="text" placeholder="例如 初中二年级">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="review-knowledge">知识点</label>
+              <input id="review-knowledge" type="text" placeholder="用逗号或顿号分隔">
+            </div>
+            <div class="field">
+              <label for="review-difficulty">难度</label>
+              <select id="review-difficulty">
+                <option value="1">1 · 入门</option>
+                <option value="2">2 · 基础</option>
+                <option value="3">3 · 中等</option>
+                <option value="4">4 · 较难</option>
+                <option value="5">5 · 挑战</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="review-error">易错点 / 错因分析</label>
+            <textarea id="review-error" placeholder="学生可能在哪里出错，或者这道题的常见陷阱"></textarea>
+          </div>
+        </section>
+
+        <section class="review-section">
+          <h3>解答</h3>
+          <div class="field">
+            <label for="review-answer">最终答案</label>
+            <textarea id="review-answer" placeholder="最终答案，可使用 LaTeX 公式"></textarea>
+          </div>
+          <div class="field">
+            <label for="review-solution">解答步骤</label>
+            <textarea id="review-solution" class="tall" placeholder="分步骤讲解，可包含 LaTeX 公式"></textarea>
+          </div>
+        </section>
+
+        <section class="review-section">
+          <h3>举一反三</h3>
+          <div id="review-variants" class="variant-edit-list"></div>
+          <button class="btn btn-sm" id="review-add-variant" type="button">添加变式题</button>
+        </section>
+
+        <section class="review-section">
+          <h3>AI 备注</h3>
+          <div class="field">
+            <label for="review-uncertainty">AI 不确定之处（不会显示给学生）</label>
+            <textarea id="review-uncertainty" placeholder="图片看不清、识别有疑问的地方"></textarea>
+          </div>
+        </section>
+
+        <section class="review-section">
+          <h3>老师评语</h3>
+          <div class="field">
+            <label for="review-comment">给学生的评语（可选）</label>
+            <textarea id="review-comment" placeholder="可以叮嘱学生注意哪一步，或者鼓励的话"></textarea>
+          </div>
+          <div id="review-form-error" class="form-error" role="alert" hidden></div>
+        </section>
+
+        <div class="review-actions">
+          <button class="btn btn-primary" id="review-publish" type="button">通过并发布</button>
+          <button class="btn" id="review-save" type="button">保存草稿</button>
+          <button class="btn btn-danger" id="review-regenerate" type="button">重新生成 AI 稿</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="credentials-dialog" class="dialog-medium" aria-labelledby="credentials-title">
+    <div class="dialog-head">
+      <div>
+        <h3 id="credentials-title">学生登录信息</h3>
+        <p class="small muted">这些信息只显示一次，请妥善保存。</p>
+      </div>
+      <button class="dialog-close" type="button" data-close-dialog aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="credentials-box">
+        <div class="credential-row">
+          <span>用户名</span>
+          <strong id="credentials-username"></strong>
+        </div>
+        <div class="credential-row" id="credentials-password-row">
+          <span>密码</span>
+          <strong id="credentials-password"></strong>
+        </div>
+        <p id="credentials-note" class="small muted"></p>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="credentials-copy" type="button">复制登录信息</button>
+          <button class="btn" type="button" data-close-dialog>已完成</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="video-dialog" class="dialog-large" aria-labelledby="video-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="video-dialog-title">讲解视频</h2>
+        <p id="video-dialog-description" class="small muted"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close-dialog aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <video id="video-player" class="video-player" controls playsinline preload="metadata"></video>
+    </div>
+  </dialog>
+
+  <dialog id="password-dialog" class="dialog-small" aria-labelledby="password-title">
+    <div class="dialog-head">
+      <div>
+        <h3 id="password-title">修改密码</h3>
+        <p class="small muted">修改后其他设备上的登录会失效。</p>
+      </div>
+      <button class="dialog-close" type="button" data-close-dialog aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <form id="password-form" novalidate>
+        <div class="field">
+          <label for="password-current">当前密码</label>
+          <input id="password-current" name="current_password" type="password" autocomplete="current-password">
+        </div>
+        <div class="field">
+          <label for="password-new">新密码</label>
+          <input id="password-new" name="new_password" type="password" autocomplete="new-password" placeholder="至少 8 位">
+        </div>
+        <div class="field">
+          <label for="password-confirm">再次输入新密码</label>
+          <input id="password-confirm" name="confirm_password" type="password" autocomplete="new-password">
+        </div>
+        <div id="password-error" class="form-error" role="alert" hidden></div>
+        <button class="btn btn-primary btn-block" id="password-submit" type="submit">保存新密码</button>
+      </form>
+    </div>
+  </dialog>
+
+  <footer class="container small muted">
+    <a href="/privacy">隐私说明</a> · Leetsinua 一对一辅导
+  </footer>
+</body>
+</html>

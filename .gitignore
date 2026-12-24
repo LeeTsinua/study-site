@@ -1,0 +1,29 @@
+# Local secrets and test data
+.env
+.env.*
+.dev.env
+.dev-data/
+
+# Local data and credentials that must never be committed
+*.db
+*.sqlite*
+*.pem
+*.key
+uploads/
+videos/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Logs and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Local test artifacts
+ui-*.png
+math-test.png

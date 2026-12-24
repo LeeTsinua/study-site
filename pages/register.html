@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <title>申请注册 · Leetsinua 一对一辅导</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script src="/static/js/common.js" defer></script>
+  <script src="/static/js/register.js" defer></script>
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <a class="brand" href="/login" aria-label="Leetsinua 一对一辅导">
+        <span class="logo-mark">L</span>
+        <span>
+          <span class="brand-name">Leetsinua</span>
+          <span class="brand-sub">一对一辅导</span>
+        </span>
+      </a>
+      <h1>把每一道题，讲透。</h1>
+      <p>注册后由老师审核，通过后就可以上传题目、查看老师审核后的解答和讲解视频。</p>
+      <ul class="auth-points">
+        <li>拍照上传，自动识别题目</li>
+        <li>AI 分步解答、分类与出变式题</li>
+        <li>老师审核通过后发布</li>
+      </ul>
+    </section>
+    <section class="auth-card">
+      <h2>申请注册</h2>
+      <p class="sub">请填写真实信息，老师确认后开通账号。</p>
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="register-username">用户名</label>
+          <input id="register-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="例如 xiaoming">
+          <span class="hint">3-32 位字母、数字、点、下划线或短横线</span>
+        </div>
+        <div class="field">
+          <label for="register-display-name">显示名称</label>
+          <input id="register-display-name" name="display_name" type="text" autocomplete="name" placeholder="例如 小明">
+        </div>
+        <div class="field">
+          <label for="register-password">密码</label>
+          <input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="至少 8 位">
+        </div>
+        <div class="field">
+          <label for="register-confirm">确认密码</label>
+          <input id="register-confirm" name="confirm_password" type="password" autocomplete="new-password" placeholder="再次输入密码">
+        </div>
+        <div class="field">
+          <label for="register-note">给老师的备注（可选）</label>
+          <textarea id="register-note" name="note" maxlength="500" placeholder="例如：我是初二学生，想补习数学中的方程和几何"></textarea>
+        </div>
+        <div id="register-error" class="form-error" role="alert" hidden></div>
+        <button id="register-submit" class="btn btn-primary btn-block" type="submit">提交注册申请</button>
+      </form>
+      <div id="register-success" class="success-box" hidden>
+        <h3>申请已提交</h3>
+        <p>老师审核通过后即可登录。请耐心等待老师处理。</p>
+        <a class="btn btn-primary btn-block" href="/login">返回登录</a>
+      </div>
+      <div class="auth-foot">
+        已有账号？<a href="/login">返回登录</a><br>
+        <a href="/privacy">隐私说明</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
